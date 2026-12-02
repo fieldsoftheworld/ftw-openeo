@@ -1,0 +1,51 @@
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.15.10
+    hooks:
+      - id: ruff-check
+        args: ["--fix", "--show-fixes"]
+      - id: ruff-format
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-json
+      - id: sort-simple-yaml
+      - id: debug-statements
+      - id: check-added-large-files
+        args: ["--maxkb=2000"]
+      - id: check-merge-conflict
+      - id: trailing-whitespace
+      - id: requirements-txt-fixer
+
+  - repo: https://github.com/tox-dev/pyproject-fmt
+    rev: v2.31.2
+    hooks:
+      - id: pyproject-fmt
+
+  - repo: local
+    hooks:
+      - id: ty-check
+        name: Check types (ty)
+        entry: uv run --no-sync ty check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: vulture
+        name: Check for dead code (vulture)
+        entry: uv run --no-sync vulture
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: explicit-except
+        name: Require a reason for exception recovery
+        language: pygrep
+        types: [python]
+        args: [--multiline]
+        entry: '^[ \t]*except\b(?![^:]*:[ \t]*# allow-except: \S)'
+      - id: uv-lock
+        name: Lock dependencies with uv
+        entry: uv lock
+        language: system
+        pass_filenames: false

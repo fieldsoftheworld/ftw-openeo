@@ -1,0 +1,198 @@
+[build-system]
+build-backend = "hatchling.build"
+requires = [ "hatchling>=1.27" ]
+
+[project]
+name = "ftw-openeo"
+version = "0.1.0"
+description = "Fields of the World (FTW) openEO User-Defined Processes for Copernicus Data Space Ecosystem (CDSE)"
+readme = "README.md"
+keywords = [
+  "cdse",
+  "copernicus",
+  "field-boundaries",
+  "fields-of-the-world",
+  "onnx",
+  "openeo",
+  "sentinel-2",
+]
+license = { file = "LICENSE" }
+authors = [
+  { name = "Taylor Geospatial" },
+]
+requires-python = ">=3.11,<3.14"
+classifiers = [
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+  "numpy>=2,<2.6",
+  "onnxruntime==1.30",
+  "openeo==0.55",
+  "pandas>=2.2,<3",
+  "pyproj>=3.6,<4",
+  "rasterio>=1.3.11,<2",
+  "requests>=2.32,<3",
+  "scipy>=1.14,<2",
+  "shapely>=2,<3",
+  "xarray>=2024.7,<2026",
+]
+optional-dependencies.dev = [
+  "pre-commit>=4.3",
+  "pyproject-fmt>=2.21",
+  "pytest>=8.3",
+  "pytest-cov>=6",
+  "ruff>=0.15",
+  "ty>=1,<2",
+  "vulture>=2.16",
+]
+optional-dependencies.polygonize = [
+  "coarsen==0.5",
+  "contourrs==0.8.6; python_version>='3.12'",
+  "ftw-fbp==0.2.1",
+  "geopandas>=1,<2",
+  "pyarrow>=19",
+  "scikit-image>=0.22",
+]
+scripts.ftw-openeo = "ftw_openeo.cli:main"
+
+[tool.hatch]
+build.targets.wheel.packages = [ "src/ftw_openeo" ]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+exclude = [
+  ".git",
+  ".mypy_cache",
+  ".ruff_cache",
+  ".venv",
+  "__pycache__",
+  "build",
+  "dist",
+  "out",
+]
+lint.select = [
+  "A",       # builtin shadowing
+  "ANN",     # flake8-annotations
+  "ARG",     # flake8-unused-arguments
+  "B",       # flake8-bugbear
+  "BLE001",  # blind exception catches
+  "C4",      # flake8-comprehensions
+  "C901",    # function complexity
+  "D",       # pydocstyle
+  "E",       # pycodestyle errors
+  "ERA",     # commented-out code
+  "F",       # pyflakes
+  "FBT001",  # keyword-only boolean arguments
+  "FBT002",  # keyword-only boolean defaults
+  "FURB",    # unnecessary or roundabout constructions
+  "G",       # lazy logging formatting
+  "I",       # isort
+  "LOG",     # logging API usage
+  "NPY",     # NumPy API usage
+  "PERF",    # unnecessary work
+  "PGH003",  # blanket type ignore
+  "PGH004",  # blanket noqa
+  "PIE",     # unnecessary code
+  "PLR0911", # too many returns
+  "PLR0912", # too many branches
+  "PLR0913", # too many arguments
+  "PLR0915", # too many statements
+  "PLR5501", # collapsible else-if
+  "PT",      # pytest style
+  "RET505",  # else after return
+  "RET506",  # else after raise
+  "RET507",  # else after continue
+  "RET508",  # else after break
+  "RUF",     # Ruff-specific checks
+  "S110",    # swallowed exceptions (try-except-pass)
+  "SIM",     # flake8-simplify
+  "T201",    # use logging for diagnostics
+  "TID251",  # banned imports
+  "TRY",     # exception handling
+  "UP",      # pyupgrade
+  "W",       # pycodestyle warnings
+  "W505",    # long comments and docstrings
+]
+lint.ignore = [
+  "ANN401", # allow explicit Any at dynamic boundaries
+  "B008",   # do not perform function calls in argument defaults
+  "D104",   # missing docstring in public package
+  "D105",   # missing docstring in magic method
+  "D107",   # missing docstring in __init__ (documented in class docstring)
+  "E501",   # let the formatter handle line length
+  "SIM108", # allow explicit if/else
+  "SIM116", # allow explicit branches
+  "TRY003", # allow concise messages at the raise site
+  "UP007",  # allow explicit Union/Optional where needed
+]
+lint.per-file-ignores."src/ftw_openeo/cli.py" = [ "T201" ]  # CLI payloads go to stdout
+lint.per-file-ignores."tests/**/*.py" = [ "ANN", "ARG", "D" ]
+lint.flake8-tidy-imports.banned-api."__future__.annotations".msg = """\
+  Use ordinary annotations or quoted forward references.\
+  """
+lint.flake8-tidy-imports.banned-api."contextlib.suppress".msg = """\
+  Let errors propagate or use an explicit except clause with a reason.\
+  """
+lint.mccabe.max-complexity = 10
+lint.pycodestyle.max-doc-length = 100
+lint.pydocstyle.convention = "google"
+lint.pylint.max-args = 5
+lint.pylint.max-branches = 12
+lint.pylint.max-returns = 6
+lint.pylint.max-statements = 50
+
+[tool.vulture]
+paths = [ "src", "tests" ]
+min_confidence = 80
+
+[tool.ty]
+src.include = [ "src/ftw_openeo" ]
+environment.python-version = "3.12"
+rules.blanket-ignore-comment = "error"
+rules.disjoint-cast = "error"
+rules.dynamic-function-decorator-return = "error"
+rules.mismatched-enum-name = "error"
+rules.mismatched-namedtuple-name = "error"
+rules.mismatched-sentinel-name = "error"
+rules.missing-direct-dependency = "error"
+rules.missing-override-decorator = "error"
+rules.missing-type-argument = "error"
+rules.possibly-missing-attribute = "error"
+rules.possibly-unresolved-reference = "error"
+rules.truthiness-test-of-none-union = "error"
+rules.unsupported-dynamic-base = "error"
+analysis.allowed-unresolved-imports = [
+  "coarsen",
+  "contourrs",
+  "fbp",
+  "fbp.**",
+  "geopandas",
+  "rasterio.crs",
+]
+analysis.replace-imports-with-any = [ "rasterio.windows" ]
+analysis.respect-type-ignore-comments = false
+analysis.strict-generic-narrowing = true
+project-manager.project = "uv"
+
+[tool.pytest]
+ini_options.testpaths = [ "tests" ]
+ini_options.addopts = [
+  "--strict-config",
+  "--strict-markers",
+  "--import-mode=importlib",
+]
+ini_options.markers = [
+  "cdse_live: tests that submit live jobs to CDSE openEO (requires OIDC authentication)",
+  "network: tests that access public remote STAC, HuggingFace, or Source Cooperative endpoints",
+]
+
+[tool.coverage]
+run.source = [ "src/ftw_openeo" ]
+run.branch = true
+report.precision = 2
+report.skip_empty = true
+report.show_missing = true
